@@ -1,4 +1,3 @@
-[README.md](https://github.com/user-attachments/files/36269094/README.md)
 # Optimal Pointwise Refinements of the Convexity Inequality for p > 2
 
 **Author:** Park JuHyeok  
