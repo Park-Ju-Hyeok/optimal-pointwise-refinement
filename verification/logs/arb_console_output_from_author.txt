@@ -1,0 +1,29 @@
+# Console output of `python run_arb_all.py`, pasted by the author (Windows, Python 3.13, python-flint 0.9.0).
+# Only the last log line of each task is shown. NOT produced in the repository's own sandbox.
+# Replace by the real logs/arb_summary.txt and per-task .log files when available.
+== verify13_exact.py band B1
+   OK  95s  |   p[51/25,41/20] a=1139/1250 b=2333/2500 boxes 6768,7120,41306 OK 15s
+== verify13_exact.py band B2a
+   OK  185s  |   p[87/40,11/5] a=9373/10000 b=9621/10000 boxes 12117,16097,96653 OK 35s
+== verify13_exact.py band B2b
+   OK  207s  |   p[91/40,23/10] a=9559/10000 b=2451/2500 boxes 14239,69127,65065 OK 73s
+== verify13_exact.py band B2c
+   OK  114s  | p[23/10,93/40] a=9603/10000 b=9847/10000 boxes 15220,115025,65536 OK 113s
+== verify13_exact.py band B2d
+   OK  105s  | p[93/40,47/20] a=4823/5000 b=197/200 boxes 17792,108534,65536 OK 104s
+== verify13_exact.py band B3a
+   OK  300s  | p[47/20,19/8] a=1211/1250 b=99/100 boxes 22413,294115,274997 OK 299s
+== verify13_exact.py band B3b
+   OK  304s  | p[19/8,12/5] a=9727/10000 b=99/100 boxes 27068,262669,401854 OK 302s
+== verify13_exact.py tail135
+   OK  1s  | 13.5 tail  p[2.35,2.40] t<=1/200 : 19
+== verify13_exact.py small_s
+   OK  1s  | 13.4  L  < 0 on [2.37, 2.5454] : 2 boxes
+== verify13_exact.py alpha
+   OK  10s  | 13.7 (c) total 38602
+== verify13_exact.py p2
+   OK  4s  | 13.8 tail: C <= [1.0845961695364273648667858766789104323544557461 +/- 2.31e-47]    (1-t0^eb)/eb >= [4.50074139
+== verify_p2_tail.py 0.01 0.01
+   OK  1s  | C <= [1.0845961675143387818193450080171266591075178491 +/- 6.38e-48]  need (1-t0^eb)/eb= [4.500741397856405005
+== verify_derivatives.py
+   OK  2s  | worst relative discrepancy: 4.15e-55

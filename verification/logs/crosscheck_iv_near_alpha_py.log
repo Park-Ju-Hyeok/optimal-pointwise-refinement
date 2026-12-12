@@ -1,0 +1,6 @@
+(a),(b) iv: [2.4,alpha_hi]  p-boxes: 32
+(a),(b) iv: [2.3,2.4]       p-boxes: 47
+
+real	0m0.531s
+user	0m0.525s
+sys	0m0.004s

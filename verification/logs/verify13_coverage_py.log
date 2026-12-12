@@ -1,0 +1,10 @@
+p-boxes: 13.8: 1  13.3 B1: 4  B2: 12  B3: 2  13.7(c): 6
+(2,2.01]     s in (0,1/20] [13.4] | [1/20,99/100] [band] | [99/100,1) [tail t<=1/100]  -> exact, no gap
+[2.01,2.35]  s in (0,1/20] [13.4] | [1/20,99/100] [band] | [99/100,1) [tail t<=1/100]  -> exact, no gap
+[2.35,2.40]  s in (0,1/20] [13.4] | [1/20,199/200] [band] | [199/200,1) [tail t<=1/200]  -> exact, no gap
+[2.4,PHI]    s in (0,1/20] [13.4] | [1/20,19/20] [band] | [19/20,1) [tail t<=1/20]  -> exact, no gap
+13.4 covers (2,2.5454] >= (2,PHI]; PHI > alpha by H(PHI)>0.  Coverage of (2,alpha)x(0,1) is gap-free.
+
+real	0m0.020s
+user	0m0.016s
+sys	0m0.004s

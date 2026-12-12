@@ -1,0 +1,489 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array,enumitem}
+\usepackage{microtype}
+\usepackage[dvipsnames]{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+
+% Proof-status tags used throughout the paper
+\newcommand{\tagA}{\textsf{[A]}}   % analytic proof given in this paper
+\newcommand{\tagCA}{\textsf{[CA]}} % computer-assisted (interval arithmetic), reported
+\newcommand{\tagCond}{\textsf{[Cond]}} % conditional on an unexecuted check
+
+\DeclareMathOperator{\sgn}{sgn}
+\newcommand{\E}{\mathbb{E}}
+
+\title{Optimal Pointwise Refinements of the Convexity Inequality\\
+$\tfrac{a^p+b^p}{2}\ge\bigl(\tfrac{a+b}{2}\bigr)^p$ for $p>2$}
+\author{Park JuHyeok}
+\date{December 12, 2026\\[2pt]\small Working draft --- see Section~\ref{sec:status} for the proof status of each result}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+For $p>2$ and $a,b\ge 0$ we study refinements of the elementary inequality
+$\frac{a^p+b^p}{2}\ge\bigl(\frac{a+b}{2}\bigr)^p$ of the form
+\[
+\frac{a^p+b^p}{2}\ \ge\ m^p+c_p|a-b|^p+\frac{C_p}{4}(a-b)^2\min(a,b)\,m^{p-3},
+\qquad m=\tfrac{a+b}{2}.
+\]
+We show that $c_p=(2^{p-1}-1)/2^p$ is the optimal coefficient of the first
+correction term, and that the optimal constant of the second is
+$C_p=\inf_{0<s<1}K_p(s)$ for an explicit one-variable function $K_p$.
+We classify $C_p$: it equals $p(p-1)/2$ for $p>3$, equals $3$ for $p=3$, equals
+$p(2^{p-2}-1)$ for $\alpha\le p<3$, where $\alpha\approx 2.5453867569$ is the
+unique zero in $(2,3)$ of $H(p)=p-5+(11-3p)2^{p-3}$, and is attained at a unique
+interior point for $2<p<\alpha$. We further describe the asymptotics
+$C_p/(p-2)\to c_2\approx 1.35119$ as $p\to2^+$ and a closed practical bound
+$C_p\ge 0.974677\,p(2^{p-2}-1)$ on $2<p<3$.
+The cases $p\in\{3\}\cup[4,\infty)$ are proved analytically; the remaining ranges,
+and the $p\to2^+$ asymptotics, rely on interval-arithmetic computations. The paper states
+precisely which parts fall in which category.
+\end{abstract}
+
+\tableofcontents
+
+%--------------------------------------------------------------------
+\section{Introduction}\label{sec:intro}
+
+For $p\ge1$ the power function is convex, so
+$\frac{a^p+b^p}{2}\ge\bigl(\frac{a+b}{2}\bigr)^p$.
+For $p>2$ one expects a quantitative gap that grows with $|a-b|$. The natural
+candidates are a term of order $|a-b|^p$, which is exact when one variable
+vanishes, and a term of order $(a-b)^2$, which captures the second-order
+behaviour near the diagonal $a=b$. This paper determines the \emph{best
+possible} constants for the combination
+\begin{equation}\label{eq:main}
+\frac{a^p+b^p}{2}\ \ge\ \Bigl(\frac{a+b}{2}\Bigr)^p+c_p|a-b|^p
++\frac{C_p}{4}(a-b)^2\min(a,b)\Bigl(\frac{a+b}{2}\Bigr)^{p-3}.
+\end{equation}
+The weight $\min(a,b)\,m^{p-3}$ makes the second correction vanish on both
+the diagonal and the axes, i.e.\ at exactly the two places where the first
+correction is already sharp.
+
+\paragraph{Summary of results.}
+Throughout, $B=2^{p-1}-1$, $c_p=B/2^p$.
+\begin{itemize}[leftmargin=*]
+\item \textbf{Theorem~\ref{thm:basic}.} $c_p$ is the largest constant for which
+$\frac{a^p+b^p}{2}\ge m^p+c|a-b|^p$ holds; equality only on the diagonal and axes.
+\item \textbf{Theorem~\ref{thm:main}.} \eqref{eq:main} holds with
+$C_p=\inf_{0<s<1}K_p(s)$, and this is optimal.
+\item \textbf{Theorem~\ref{thm:class}.} Explicit classification of $C_p$ (eq.~\eqref{eq:class}).
+\item \textbf{Theorem~\ref{thm:C1}.} $\lim_{p\to2^+}C_p/(p-2)=c_2\approx1.3511898$ (computer-assisted).
+\item \textbf{Theorem~\ref{thm:C2}.} $K_p(s)\ge0.974677\,p(2^{p-2}-1)$ for $2<p<3$.
+\end{itemize}
+
+\paragraph{Proof-status tags.}
+Each result carries one of three tags.
+\tagA\ means a complete analytic proof is written in this paper.
+\tagCA\ means the argument reduces the statement to finitely many sign checks that
+were carried out by interval arithmetic and are \emph{reported} here; the
+certificate files accompany the repository but are not reproduced in the text.
+\tagCond\ means the statement is conditional on one explicitly stated check that
+has not yet been executed (no result carries this tag in the present version). Nothing in this paper should be read as a
+machine-checked formal proof.
+
+%--------------------------------------------------------------------
+\section{Normalization}\label{sec:norm}
+
+Let $a,b\ge0$, $(a,b)\neq(0,0)$, and set
+\[
+m=\frac{a+b}{2},\qquad s=\frac{|a-b|}{a+b}\in[0,1].
+\]
+By symmetry we may take $a=m(1+s)$, $b=m(1-s)$. Define
+\begin{align}
+F_p(s)&=\frac{(1+s)^p+(1-s)^p}{2}-1-Bs^p,\label{eq:F}\\
+K_p(s)&=\frac{F_p(s)}{s^2(1-s)}\quad(0<s<1),\label{eq:K}\\
+C_p&=\inf_{0<s<1}K_p(s).\label{eq:C}
+\end{align}
+A direct computation gives
+\begin{align}
+\frac{a^p+b^p}{2}-m^p-c_p|a-b|^p&=m^pF_p(s),\label{eq:id1}\\
+\tfrac14(a-b)^2\min(a,b)\,m^{p-3}&=m^p\,s^2(1-s).\label{eq:id2}
+\end{align}
+Hence \eqref{eq:main} with constant $C$ is equivalent to $F_p(s)\ge C\,s^2(1-s)$ for all $s\in(0,1)$, i.e.\ $C\le K_p(s)$ for all $s$. Since every $s\in(0,1)$ is realized by some $a,b>0$, the best constant is exactly $C_p=\inf K_p$.
+
+%--------------------------------------------------------------------
+\section{The first correction term}\label{sec:basic}
+
+\begin{theorem}[\tagA]\label{thm:basic}
+For $p>2$ and $a,b\ge0$,
+\begin{equation}\label{eq:basic}
+\Bigl(\frac{a+b}{2}\Bigr)^p+c_p|a-b|^p\le\frac{a^p+b^p}{2}.
+\end{equation}
+Equality holds iff $a=b$ or $ab=0$. The constant $c_p$ cannot be increased.
+\end{theorem}
+
+\begin{proof}
+By \eqref{eq:id1} it suffices to show $F_p\ge0$, with $F_p>0$ on $(0,1)$. For $0<s\le1$ put $x=1/s\ge1$. Then $F_p(s)=s^p\,(J_p(x)-B)$ with
+\[
+J_p(x)=\frac{(x+1)^p+(x-1)^p}{2}-x^p,\qquad
+J_p'(x)=\frac p2\bigl((x+1)^{p-1}+(x-1)^{p-1}-2x^{p-1}\bigr).
+\]
+For $p>2$ the map $t\mapsto t^{p-1}$ is strictly convex, so $J_p'(x)>0$ for $x>1$. Hence $J_p(x)>J_p(1)=2^{p-1}-1=B$ for $x>1$, i.e.\ $F_p(s)>0$ for $0<s<1$. Equality at $s=0$ and $s=1$ is immediate.
+
+For optimality, insert $(a,b)=(1,0)$ into $m^p+c|a-b|^p\le\frac{a^p+b^p}2$: this gives $2^{-p}+c\le\frac12$, i.e.\ $c\le\frac{2^{p-1}-1}{2^p}=c_p$.
+\end{proof}
+
+%--------------------------------------------------------------------
+\section{Endpoint values and the derivative numerator}\label{sec:deriv}
+
+\begin{proposition}[\tagA]\label{prop:ends}
+$K_p$ extends continuously and positively to $[0,1]$ with
+\[
+K_p(0)=\frac{p(p-1)}2,\qquad K_p(1)=p(2^{p-2}-1)=:D(p).
+\]
+In particular $C_p>0$.
+\end{proposition}
+
+\begin{proof}
+As $s\to0^+$, $F_p(s)=\binom p2 s^2+O(s^4)-Bs^p$ and $p>2$, so $K_p(s)\to\binom p2$. At $s=1$, $F_p(1)=2^{p-1}-1-B=0$ and $F_p'(1)=\frac p2 2^{p-1}-pB=-p(2^{p-2}-1)$, so by l'H\^opital $K_p(s)\to -F_p'(1)=D(p)$. Positivity on $(0,1)$ is Theorem~\ref{thm:basic}.
+\end{proof}
+
+Define
+\begin{equation}\label{eq:N}
+N_p(s)=s(1-s)F_p'(s)-(2-3s)F_p(s).
+\end{equation}
+Direct differentiation gives
+\begin{equation}\label{eq:Kprime}
+K_p'(s)=\frac{N_p(s)}{s^3(1-s)^2},\qquad\text{so}\quad\sgn K_p'=\sgn N_p\ \text{on }(0,1).
+\end{equation}
+Classifying the minimum of $K_p$ is therefore a sign problem for $N_p$.
+
+\subsection{Kernel form}
+Let $r=p-3$, $G(s)=\frac{(1+s)^p+(1-s)^p}2-1$ and $N^G(s)=s(1-s)G'(s)-(2-3s)G(s)$. Then
+\begin{align}
+N_p(s)&=N^G(s)-Bs^p\bigl[1+(p-3)(1-s)\bigr],\label{eq:N1}\\
+N^G(s)&=p(p-1)\int_0^s k_s(t)\,h(t)\,dt,\label{eq:N2}
+\end{align}
+where $k_s(t)=-s(1-2s)+(2-3s)t$ and $h(t)=\tfrac12\bigl((1+t)^{p-2}+(1-t)^{p-2}\bigr)$. One has $\int_0^sk_s=s^3/2$, and for $0<s<\tfrac12$ the kernel $k_s$ changes sign once, at $t_0=\frac{s(1-2s)}{2-3s}\in(0,s)$. Since $h$ is increasing for $p>3$ and decreasing for $2<p<3$, this controls the sign of $N^G$ for small $s$.
+
+\subsection{Behaviour at the endpoints}
+As $s\to0^+$,
+\begin{equation}\label{eq:K0prime}
+K_p'(s)=\tfrac{p(p-1)}2-B(p-2)s^{p-3}+O(s)+O(s^{p-2}),
+\end{equation}
+so $K_p'\to-\infty$ for $2<p<3$, $K_3'\to0$, and $K_p'\to p(p-1)/2>0$ for $p>3$. At $s\to1^-$,
+\begin{equation}\label{eq:K1prime}
+\lim_{s\to1^-}K_p'(s)=-\tfrac p2H(p),\qquad H(p)=p-5+(11-3p)2^{p-3}.
+\end{equation}
+
+\begin{lemma}[\tagA]\label{lem:alpha}
+$H$ has a unique zero $\alpha\in(2,3)$, with $H<0$ on $(2,\alpha)$ and $H>0$ on $(\alpha,3)$. Numerically $\alpha\approx2.5453867569165681529$.
+\end{lemma}
+
+\begin{proof}
+On $[2,3]$,
+$H''(p)=2^{p-3}\ln2\,[-9+2(11-3p)\ln2]<0$, so $H$ is strictly concave. Moreover $H(2)=-\tfrac12$, $H(3)=0$, $H'(2)>0$ and $H'(3)<0$. A strictly concave function with $H(2)<0$, $H(3)=0$ and $H'(3)<0$ is positive just left of $3$, so it has exactly one zero in $(2,3)$ at which it changes sign from $-$ to $+$. Interval evaluation gives $H(2.5453)<0<H(2.54539)$, hence $\alpha\in(2.5453,2.54539)$.
+\end{proof}
+
+Thus for $\alpha<p<3$ the slope of $K_p$ at $s=1$ is negative, for $p<\alpha$ it is positive, which is the mechanism behind the transition at $\alpha$.
+
+%--------------------------------------------------------------------
+\section{Main results}\label{sec:main}
+
+\begin{theorem}[Optimal refinement; \tagA/\tagCA\ depending on $p$]\label{thm:main}
+For every $p>2$ and $a,b\ge0$, $(a,b)\neq(0,0)$, inequality \eqref{eq:main} holds with $C_p=\inf_{0<s<1}K_p(s)$, and $C_p$ is the largest admissible constant.
+\end{theorem}
+\begin{proof}
+This is the reformulation in Section~\ref{sec:norm}: $F_p(s)\ge C_ps^2(1-s)$ together with \eqref{eq:id1}--\eqref{eq:id2}. \qedhere
+\end{proof}
+
+\begin{theorem}[Classification of $C_p$]\label{thm:class}
+\begin{equation}\label{eq:class}
+C_p=\begin{cases}
+\dfrac{p(p-1)}2, & p>3,\\[6pt]
+3,& p=3,\\[4pt]
+p(2^{p-2}-1),&\alpha\le p<3,\\[4pt]
+K_p(s^*(p)),&2<p<\alpha,
+\end{cases}
+\end{equation}
+where for $2<p<\alpha$ the point $s^*(p)\in(0,1)$ is the unique interior minimizer of $K_p$ and satisfies $N_p(s^*)=0$, whence
+$K_p(s^*)=\dfrac{F_p'(s^*)}{s^*(2-3s^*)}$, attained at $b/a=\frac{1-s^*}{1+s^*}$.
+\end{theorem}
+
+The four cases correspond to the sign pattern of $N_p$:
+\begin{center}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Range of $p$ & Sign of $N_p$ on $(0,1)$ & $C_p$ & Status\\
+\midrule
+$p\ge4$ & $+$ & $K_p(0)$ & \tagA\\
+$p=3$ & $\equiv0$ & $3$ & \tagA\\
+$3<p<4$ & $+$ & $K_p(0)$ & \tagA\,(small $s$) $+$ \tagCA\\
+$\alpha\le p<3$ & $-$ & $K_p(1)$ & \tagA\,(small $s$) $+$ \tagCA\\
+$2<p<\alpha$ & one change $-\to+$ & $K_p(s^*)$ & \tagCA\ (partly analytic)\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{The case $p=3$ \tagA}
+Here $B=3$ and $F_3(s)=\frac{(1+s)^3+(1-s)^3}2-1-3s^3=3s^2(1-s)$, so $K_3\equiv3$, $N_3\equiv0$, $C_3=3$.
+
+\subsection{The case $p\ge4$ \tagA}\label{sec:p4}
+Let $r=p-3\ge1$ and let $U$ be the triangular random variable on $(-1,1)$ with density $1-|u|$. Writing $x=1/s$,
+\[
+g(y)=\E(y+U)^r,\quad \Phi(x)=\int_1^xg(y)\,dy,\quad c=\tfrac{p(p-1)(p-2)}2>0,
+\]
+one has
+\begin{equation}\label{eq:Hcal}
+N_p(s)=s^{p+1}c\,\mathcal H(x),\qquad
+\mathcal H(x)=\bigl(r(x-1)+x\bigr)\Phi(x)-x(x-1)g(x),
+\end{equation}
+so $\sgn N_p(s)=\sgn\mathcal H(1/s)$.
+
+Put $\kappa(y)=\E(1+U/y)^r$, so $g(y)=y^r\kappa(y)$. For $r\ge1$, $z\mapsto z^r$ is convex. For $1\le y_1<y_2$ and $\lambda=y_1/y_2$ we have $1+U/y_2=\lambda(1+U/y_1)+(1-\lambda)\cdot1$, so by convexity and $\E U=0$,
+\[
+\kappa(y_2)\le\lambda\kappa(y_1)+(1-\lambda)\kappa(1)\le\kappa(y_1),
+\]
+i.e.\ $\kappa$ is non-increasing. For $1\le y\le x$ this gives $g(y)\ge y^r\kappa(x)=g(x)(y/x)^r$, hence
+\[
+\Phi(x)\ge g(x)\,\frac{x^{r+1}-1}{(r+1)x^r}.
+\]
+Substituting into $\mathcal H$ and using $\psi(x)=x^{r+1}-(r+1)x+r>0$ for $x>1$ (as $\psi(1)=0$, $\psi'=(r+1)(x^r-1)>0$),
+\[
+\mathcal H(x)\ge\frac{g(x)x^{-r}}{r+1}\,\psi(x)>0 .
+\]
+So $N_p>0$, $K_p$ is strictly increasing, and $C_p=K_p(0)=p(p-1)/2$, not attained in $(0,1)$.
+
+\subsection{The case $3<p<4$ \tagA/\tagCA}
+Let $r=p-3\in(0,1)$.
+
+\emph{Small $s$ ($0<s\le0.05$), analytic.} Since $h$ is increasing and $h(0)=1$, the kernel structure gives $N^G(s)\ge\binom p2s^3$, so by \eqref{eq:N1}
+\[
+N_p(s)\ge s^3\Bigl[\tbinom p2-B(1+r)s^r\Bigr].
+\]
+For $0<r\le1$: $2^r\le1+r$, so $B\le3+4r$; and $0.05^r=e^{-r\ln20}\le(1+r\ln 20)^{-1}\le(1+2.9957r)^{-1}$. Using $\binom p2=3+2.5r+0.5r^2$,
+\[
+(3+2.5r+0.5r^2)(1+2.9957r)-(3+4r)(1+r)=4.4871r+3.98925r^2+1.49785r^3>0
+\]
+(coefficients rounded), which yields $N_p>0$.
+
+\emph{Middle and $s\to1$ regions, computer-assisted.} The reported certificates are:
+$W>0$ on $p\in[3,4]$, $s\in[0.05^-,0.6^+]$ (boxes: $9{,}741$, $5{,}441$, $2{,}989$ for the three sub-tasks), where $W=\partial_pN_p/[s^3(1-s)^2]$ and $N_3\equiv0$ gives $N_p=\int_3^p\partial_qN_q\,dq$; and, for $s\ge0.588$ ($\delta=1-s\le0.7^+$), a reduction through
+\begin{equation}\label{eq:Delta}
+D_3\,\mathcal H(1+\delta)=\widetilde A(\delta;r)-\delta^{r+3}(r+2+2\delta),\qquad D_3=(r+1)(r+2)(r+3),
+\end{equation}
+\[
+\Delta(\delta;r)=\widetilde A(\delta;r)-2\delta^3(1+\delta),
+\]
+with $\partial_r\partial_\delta^2\Delta>0$ verified on $10{,}229$ boxes and the elementary inequalities $(2+2\delta)\ln(1/\delta)\ge1$ and $1-\delta^r\ge r\delta^r\ln(1/\delta)$. The three regions overlap and cover $(0,1)$, giving $N_p>0$ and $C_p=p(p-1)/2$.
+
+\subsection{The case $\alpha\le p<3$ \tagA/\tagCA}
+Let $r=p-3<0$, $u=-r=3-p\in(0,0.4546\ldots)$.
+
+\emph{Small $s$, analytic.} Now $h$ is decreasing so $N^G(s)\le\binom p2s^3$. With $s^r\ge20^u\ge1+2.9957u$ and $B=4\cdot2^{-u}-1\ge3-2.7726u$ (for $s\le0.05$),
+\[
+(3-2.7726u)(1-u)(1+2.9957u)-\tfrac{(3-u)(2-u)}2=5.7145u-15.0204u^2+8.306u^3>0
+\]
+on $u\in(0,0.4546)$ (coefficients rounded), giving $N_p<0$.
+
+\emph{Remaining regions, computer-assisted.}
+\begin{itemize}[leftmargin=*]
+\item $p\in[2.85^-,3)$, $s\in[0.05^-,0.6^+]$: $W>0$ (boxes: $2{,}901$, $2{,}913$, $2{,}525$), so $N_p=-\int_p^3\partial_qN_q\,dq<0$.
+\item $p\in[2.85^-,3)$, $s\ge0.588$: via \eqref{eq:Delta} with $\beta>0$ and $\partial_r\partial_\delta^2\Delta>0$ ($13{,}082$ boxes).
+\item $p\in[2.54^-,2.85^+]$, $s\in[0.05^-,0.8^+]$: direct check $W_N=N_p/[s^3(1-s)^2]<0$ (boxes: $274{,}131$, $74{,}341$, $143{,}481$, $32{,}379$ for the four sub-tasks).
+\item $p\in[\alpha,2.85)$, $s\ge0.8$: with $Z=D_3\mathcal H/\delta^2$ and an explicit coefficient-tail bound (Lemma~\ref{lem:coef}); $3{,}787$ and $12$ boxes.
+\end{itemize}
+Therefore $N_p<0$, $K_p$ is strictly decreasing and $C_p=K_p(1)=p(2^{p-2}-1)$.
+
+\subsection{The case $2<p<\alpha$ \tagCA}\label{sec:p2alpha}
+Set $t=1-s$ and $A(t)=\frac{(2-t)^p}2-1-B(1-t)^p$, with series coefficients
+\[
+a_k=(-1)^k\tbinom pk\bigl(2^{p-1-k}-B\bigr),\qquad n_k=(1-k)a_k+(k-4)a_{k-1}.
+\]
+Then $s^3W_N(p,s)=\Phi(t)=Q(t)-g(t)$ with
+\begin{equation}\label{eq:Qg}
+Q(t)=\sum_{k\ge2}n_kt^{k-2},\qquad g(t)=\tfrac{t^{p-2}}2\bigl((p-1)+(3-p)t\bigr),\qquad Q(0)=n_2=-\tfrac p2H(p).
+\end{equation}
+For $p<\alpha$, $H(p)<0$ so $Q(0)>0$, and the goal is to show $\Phi$ has exactly one zero in $(0,1)$. The reported decomposition is:
+\begin{enumerate}[leftmargin=*,label=(\arabic*)]
+\item $0<s\le\frac1{20}$, $2<p\le2.5454$: $N_p\le s^3\widehat L(p)$ with $\widehat L(p)=\binom p2-B\bigl(1+\tfrac{19}{20}r\bigr)20^{-r}$; $\widehat L'<0$ on $[2,2.37]$ (16 boxes) and $\widehat L<0$ on $(2.37,2.5454]$ (2 boxes).
+\item $2<p\le2.01$, $s\in[\frac1{20},\frac{99}{100}]$: with $\varepsilon=p-2$, $W_N=\varepsilon\int_0^1V(2+u\varepsilon,s)\,du$, $V=\partial_pW_N$. Reported: $V<0$ on $[\frac1{20},\frac{1807}{2000}]$ (572 boxes); $\partial_sV>0$ on $[\frac{1807}{2000},\frac{1851}{2000}]$ (512); $V>0$ on $[\frac{1851}{2000},\frac{99}{100}]$ (4{,}045).
+\item $2<p\le2.01$, $t\le\frac1{100}$: $\Phi\ge-C\varepsilon+\frac{1-t^\varepsilon}2-\frac\varepsilon2$ with reported $C\le1.0846$ and $\frac{1-t_0^{1/100}}{1/100}\approx4.5007>2C+1\approx3.1692$.
+\item $2.01\le p\le2.4$: 18 rational $p$-boxes with mean-value-form checks $W_N<0$, $\partial_sW_N>0$, $W_N>0$ ($s_{\max}=\frac{199}{200}$ on $[2.35,2.4]$, otherwise $\frac{99}{100}$); tails via $Q_{\rm low}>g$.
+\item $2.4\le p\le\phi:=2.54539$: (a) $\Phi'<0$ for $t<\kappa Q_0$; (b) convexity bounds the sign on the rest of the $t$-range; (c) $W_N<0$ on $s\in[\frac1{20},\frac{19}{20}]$. Reported: 32 $p$-boxes and $38{,}602$ spatial boxes.
+\end{enumerate}
+The tiling of these regions (that adjacent boundaries meet exactly with no gaps) is checked separately in exact rational arithmetic; this checks coverage only, not signs.
+
+\begin{lemma}[Coefficient bounds, \tagA]\label{lem:coef}
+For $p\in(2,2.5454]$: $|n_k|\le6k$ for $k\ge5$ and $|\partial_pn_k|\le62k^2$ for $k\ge17$.
+\end{lemma}
+\begin{proof}
+For $k\ge3$, $|\binom pk|\le1$ since $\binom p3=\frac{p(p-1)(p-2)}6\le1$ and $|\binom p{k+1}/\binom pk|=\frac{|p-k|}{k+1}<1$. Also $|D_k|=|2^{p-1-k}-B|\le\max(B,2^{p-4})\le B<2$, so $|a_k|<2$ and
+$|n_k|\le(k-1)|a_k|+(k-4)|a_{k-1}|<2(k-1)+2(k-4)<6k$.
+For the derivative, write $\binom pk=(p-2)R_k$ with $R_k=\frac{p(p-1)\prod_{j=3}^{k-1}(p-j)}{k!}$, $|R_k|\le\frac{p(p-1)}6<1$. Then $\partial_p\binom pk=R_k+\binom pk\sum_{j\ne2}\frac1{p-j}$, and on the stated range $\bigl|\sum_{j\ne2}\frac1{p-j}\bigr|\le\frac12+1+\frac1{0.4546}+\sum_{j=4}^{k-1}\frac1{j-2.5454}\le6+\ln k$. With $|\partial_pD_k|\le\ln2\cdot2^{p-1}<2.1$ we get $|\partial_pa_k|\le3(7+\ln k)+2.1\le31k$, hence for $k\ge17$,
+$|\partial_pn_k|\le(k-1)31k+(k-4)31(k-1)\le62k^2$.
+\end{proof}
+
+\begin{lemma}[Second coefficient bound, \tagA]\label{lem:coef2}
+For $q=r+3\in[2.545,2.85]$ and $k\ge4$, the coefficients
+$a_k=P_1[k]+(r+1)P_1[k-1]-(r+3)(P_2[k-1]+P_2[k-2])$, with $P_1[j]=(2^{q-j}-2)\binom qj$ and $P_2[j]=(2^{q-1-j}-2)\binom{q-1}j$, satisfy $|a_k|<16$.
+\end{lemma}
+\begin{proof}
+$|\binom qj|\le1$ for $j\ge3$ and $|\binom{q-1}j|\le1$ for $j\ge2$ (as $q-1\in[1.545,1.85]$), while $|2^{q-j}-2|\le2$ and $|2^{q-1-j}-2|\le2$ at the relevant indices. With $|r+1|<0.85$ and $r+3<2.85$: $|a_k|\le2+0.85\cdot2+2.85\cdot4=15.1<16$.
+\end{proof}
+
+\begin{lemma}[Closed form of infinite tails, \tagA]\label{lem:tail}
+For $K\ge1$ and $0<t_0<1$,
+\begin{align*}
+\sum_{m\ge0}(K{+}1{+}m)\,t_0^{K-1+m}&=t_0^{K-1}\Bigl(\tfrac{K+1}{1-t_0}+\tfrac{t_0}{(1-t_0)^2}\Bigr),\\
+\sum_{m\ge0}(K{+}1{+}m)^2t_0^{K-2+m}&=t_0^{K-2}\Bigl[\tfrac{(K+1)^2}{1-t_0}+\tfrac{2(K+1)t_0}{(1-t_0)^2}+\tfrac{t_0(1+t_0)}{(1-t_0)^3}\Bigr],
+\end{align*}
+and the second identity with $t_0^{K-2}$ replaced by $t_0^{K-1}$ is the same expression multiplied by $t_0$. These follow from differentiating the geometric series once and twice. Combined with Lemmas~\ref{lem:coef}--\ref{lem:coef2} they bound every term of the series beyond the finitely many terms that are summed directly.
+\end{lemma}
+
+%--------------------------------------------------------------------
+\section{The limit $p\to2^+$}\label{sec:C1}
+
+Since $F_2\equiv0$, also $K_2\equiv0$. Define $V_0(s)=\partial_pF_p(s)|_{p=2}$, so that $K_0:=V_0/(s^2(1-s))=\partial_qK_q|_{q=2}$:
+\begin{equation}\label{eq:V0}
+V_0(s)=\frac{(1+s)^2\ln(1+s)+(1-s)^2\ln(1-s)}2-2\ln2\,s^2-s^2\ln s,\qquad K_0(s)=\frac{V_0(s)}{s^2(1-s)}.
+\end{equation}
+With $N_0(s)=s(1-s)V_0'(s)-(2-3s)V_0(s)$ one has $K_0'=N_0/[s^3(1-s)^2]$.
+
+\subsection{An upper-tail lower bound for $\partial_qK_q$}
+Put $t=1-s$ and $A(q,t)=\frac{(2-t)^q}2-1-(2^{q-1}-1)(1-t)^q$. Then $F_q(s)=A(q,t)+\tfrac12t^q$.
+
+\begin{lemma}[\tagA]\label{lem:tailK}
+Let $0<t\le t_0<1/e$, $q\ge2$, and
+\begin{equation}\label{eq:Ldef}
+L(q)=\inf_{0\le\tau\le t_0}\partial_t\partial_qA(q,\tau)-\tfrac12t_0\ln(1/t_0).
+\end{equation}
+If $L(q)>0$ then $\partial_qK_q(1-t)\ge L(q)$.
+\end{lemma}
+\begin{proof}
+$A(q,0)=2^{q-1}-1-B=0$ for all $q$, so $\partial_qA(q,0)=0$ and $\partial_qA(q,t)/t=\int_0^1\partial_t\partial_qA(q,ut)\,du\ge\inf_{[0,t_0]}\partial_t\partial_qA$. Differentiating $K_q=F_q/(s^2t)$,
+\[
+\partial_qK_q=\frac1{s^2}\Bigl[\frac{\partial_qA}{t}+\tfrac12t^{q-1}\ln t\Bigr].
+\]
+For $q\ge2$, $t^{q-1}\le t$, and $t\ln(1/t)$ increases on $(0,1/e)$, so $\tfrac12t^{q-1}\ln(1/t)\le\tfrac12t_0\ln(1/t_0)$. The bracket is therefore $\ge L(q)>0$, and $s^2\le1$.
+\end{proof}
+
+\begin{proposition}[\tagCA]\label{prop:tailcheck}
+With $t_0=0.002$ and $Q=[2,2.01]$, interval arithmetic (\texttt{mpmath.iv}, 40 digits, outward rounding) gives $L(2)\approx1.358603776$, and $L(Q)>1.352$. A single interval evaluation on all of $Q$ is too coarse (it only gives $L\ge1.3348$); bisecting $Q$ into $3$ sub-boxes gives $\min L>1.35268$. Since $c_2<1.3511899<1.352$, we get $\partial_qK_q(s)>c_2$ for all $q\in[2,2.01]$ and $s\ge0.998$.
+\end{proposition}
+This is the check that the earlier draft of this paper listed as pending; it has now been executed (script \texttt{verify\_C1\_tail.py}, log in the repository). It is a different predicate from $L(Q)>\rho_0D'(Q)$ used in Section~\ref{sec:C2}, which would not imply it because $\rho_0D'(2)<c_2$.
+
+\subsection{Minimum of $K_0$}
+Reported interval checks (\texttt{verify\_C1.py}, reproduced): $N_0<0$ on $[0.1^-,0.9135193]$ ($5{,}335$ boxes), $N_0'>0$ on $[0.9135193,0.9135195]$ (1 box), $N_0>0$ on $[0.9135195,0.999^+]$ ($12{,}993$ boxes). Hence on $[0.1,0.999]$ the function $K_0$ has a unique minimum at
+\[
+s_0\in[0.9135193,0.9135195],\quad s_0\approx0.9135193601,\quad c_2=K_0(s_0)\approx1.3511898317,
+\]
+with enclosure $c_2\in[1.3511795,1.3511899]$. On $s\ge0.998$, Lemma~\ref{lem:tailK} and Proposition~\ref{prop:tailcheck} at $q=2$ give $K_0\ge1.3586>c_2$; and $K_0(0.1)\approx2.6838>c_2$. Therefore $s_0$ is the unique minimizer of $K_0$ on $[0.1,1)$.
+
+\paragraph{Asymptotic remark.}
+Expanding at $t\to0^+$,
+\begin{equation}\label{eq:N0series}
+\begin{aligned}
+N_0(1-t)={}&t^2\bigl(-\tfrac12\ln t-\tfrac52\ln2+\tfrac14\bigr)+t^3\bigl(-\tfrac12\ln t+\tfrac34+\tfrac32\ln2\bigr)\\
+&-\tfrac7{32}t^4-\tfrac5{96}t^5-\tfrac7{384}t^6-\tfrac1{128}t^7+O(t^8),
+\end{aligned}
+\end{equation}
+so $N_0>0$ for small $t$ asymptotically. The argument above does \emph{not} use this expansion (it needs no remainder bound), because on $s\ge0.998$ it only needs the value bound $K_0>c_2$, not the sign of $N_0$.
+
+\begin{theorem}[\tagCA]\label{thm:C1}
+Let $\varepsilon=p-2$. Then
+\begin{equation}\label{eq:limit}
+\lim_{p\to2^+}\frac{C_p}{p-2}=c_2,\qquad s^*(p)\to s_0,\qquad \frac{C_p}{K_p(1)}\to\rho_*:=\frac{c_2}{2\ln2}\approx0.974677434741484.
+\end{equation}
+\end{theorem}
+\begin{proof}[Proof (given the computations above)]
+\emph{Upper bound.} $C_p\le K_p(s_0)$, and by continuity of $\partial_qK_q(s_0)$ in $q$,
+\[\frac{K_p(s_0)}{\varepsilon}=\frac1\varepsilon\int_2^p\partial_qK_q(s_0)\,dq\ \to\ K_0(s_0)=c_2.\]
+
+\emph{Lower bound.} On the compact set $[2,2.01]\times[0.1,0.999]$ the map $(q,s)\mapsto\partial_qK_q(s)$ is continuous, so $K_p(s)/\varepsilon=\mathrm{avg}_{q\in[2,p]}\partial_qK_q(s)\to K_0(s)$ uniformly in $s$; hence $\liminf\min_{[0.1,0.999]}K_p/\varepsilon\ge\min K_0=c_2$. For $s\ge0.998$, Proposition~\ref{prop:tailcheck} gives $\partial_qK_q\ge1.35268$ uniformly for $q\in[2,2.01]$, so $K_p/\varepsilon\ge1.35268>c_2$. For $s<0.1$, $K_p$ is decreasing on $(0,0.1]$ (since $0.1<s^*(p)$; see below), so $K_p(s)\ge K_p(0.1)$ and $K_p(0.1)/\varepsilon\to K_0(0.1)\approx2.68>c_2$. The two ranges $s\le0.999$ and $s\ge0.998$ overlap. Thus $\liminf C_p/\varepsilon\ge c_2$.
+
+\emph{Minimizer.} By the $2<p<\alpha$ analysis (Section~\ref{sec:p2alpha}), $s^*(p)\in[0.9054,0.9955]$, a compact set. If $\bar s$ is a limit point of $s^*(p_n)$, $p_n\to2^+$, uniform convergence and the previous step give $K_0(\bar s)=c_2$, so $\bar s=s_0$ by uniqueness. Finally $K_p(1)/\varepsilon\to D'(2)=2\ln2$, where $D(p)=p(2^{p-2}-1)$, giving the ratio limit.
+\end{proof}
+
+\begin{remark}
+The proof depends on (a) the interval computations above and (b) the monotonicity of $K_p$ on $(0,s^*(p))$ together with the localization $s^*(p)\in[0.9054,0.9955]$, both of which come from the $p$-range analysis in Sections~\ref{sec:main}. It therefore inherits the limitations of those \tagCA\ results.
+\end{remark}
+
+%--------------------------------------------------------------------
+\section{A closed practical lower bound}\label{sec:C2}
+
+\begin{theorem}[\tagCA]\label{thm:C2}
+Let $\rho_0=0.974677$ and $D(p)=p(2^{p-2}-1)$. For $2<p<3$ and $0<s<1$,
+\begin{equation}\label{eq:C2}
+K_p(s)\ge\rho_0D(p),\qquad\text{hence}\qquad C_p\ge0.974677\,p(2^{p-2}-1).
+\end{equation}
+\end{theorem}
+
+\paragraph{Strategy.}
+Since $K_2\equiv0$ and $D(2)=0$, it suffices to prove $\partial_qK_q(s)\ge\rho_0D'(q)$ for $q\in[2,2.54539^+]$ and integrate in $q$. The ingredients are:
+\begin{enumerate}[leftmargin=*,label=(\roman*)]
+\item \emph{Body} $s\in[0.1^-,0.999^+]$: $g(q,s)=\partial_qF_q(s)-\rho_0D'(q)s^2(1-s)>0$ in mean-value form (reported: 4{,}439 boxes).
+\item \emph{Tail} $t=1-s\le0.002$: $\partial_qK_q(s)\ge L(q)$ with
+$L(q)=\inf_{\tau\in[0,t_0]}\partial_t\partial_qA(q,\tau)-\tfrac{t_0\ln(1/t_0)}2$, and $L(Q)>\rho_0D'(Q)$ is checked on $q$-boxes (reported: 340 boxes).
+\item \emph{Small $s<0.1$}: for $2<p<\alpha$, $K_p$ is decreasing on $(0,s^*(p))$ and $s^*(p)\ge0.9054>0.1$ (Section~\ref{sec:p2alpha}); for $\alpha\le p<3$, $K_p$ is decreasing on all of $(0,1)$. Either way $K_p(s)\ge K_p(0.1)\ge\rho_0D(p)$ for $s<0.1$, where the last inequality is the body estimate integrated in $q$ (valid for $p\le2.54539$; for larger $p$ use (iv)).
+\item \emph{$2.54539<p<3$}: $K_p$ is decreasing, so $K_p(s)\ge K_p(1)=D(p)\ge\rho_0D(p)$.
+\end{enumerate}
+Step (iii) therefore depends on the monotonicity results of Section~\ref{sec:main}, and inherits their \tagCA\ status; the \texttt{mpmath.iv} computations for (i) and (ii) were re-run (see Section~\ref{sec:status}).
+
+\paragraph{Sharpness.}
+By Theorem~\ref{thm:C1}, $\rho_*-\rho_0\approx4.3474\times10^{-7}$, i.e.\ $\rho_0$ is within $5\times10^{-7}$ of the optimal limiting ratio, since $\inf_p C_p/K_p(1)\le\rho_*$. This inherits the \tagCA\ status of Theorem~\ref{thm:C1}.
+
+%--------------------------------------------------------------------
+\section{Verification methodology}\label{sec:cert}
+
+Two interval-arithmetic frameworks were used: \texttt{mpmath.iv} (with outward rounding of dyadic box boundaries through \texttt{math.nextafter}, shared boundaries between adjacent boxes) and \texttt{python-flint} (Arb) with exact rational box boundaries and mean-value forms
+\[
+f(P,S)\subseteq f(p_m,s_m)+f_p(P,S)(P-p_m)+f_s(P,S)(S-s_m),
+\]
+with recursive bisection whenever a sign is undetermined. A separate script verifies, in exact rational arithmetic, that the $p$- and $s$-regions tile without gaps.
+
+The coverage check does \emph{not} establish: the sign of the function on any box; validity of series-tail constants; correctness of the outward rounding in the interval library; or that a particular run actually reproduced. Each is a separate layer. Mathematical proof, reported interval-arithmetic results, and reproducibility of execution are distinct levels of assurance and are not conflated in this paper.
+
+%--------------------------------------------------------------------
+\section{Status of results and open items}\label{sec:status}
+
+\begin{center}
+\small
+\begin{tabular}{@{}p{0.34\linewidth}p{0.1\linewidth}p{0.46\linewidth}@{}}
+\toprule
+Result & Tag & Remaining work\\
+\midrule
+Reduction to $K_p$; Thm.~\ref{thm:basic}; Prop.~\ref{prop:ends}; Lem.~\ref{lem:alpha} & \tagA & External review only\\
+$p=3$; $p\ge4$ & \tagA & External review only\\
+$3<p<4$; $\alpha\le p<3$ & \tagA+\tagCA & Reproduced here with \texttt{mpmath.iv}; leaf-box certificates not archived\\
+$2<p<\alpha$ (unique sign change) & \tagCA & Reproduced with Arb by the author; wire Lemma~\ref{lem:tail} into code\\
+Thm.~\ref{thm:C1} ($p\to2^+$) & \tagCA & Tail check executed (Prop.~\ref{prop:tailcheck}); depends on the $p$-range monotonicity results; external review of the uniform-convergence argument\\
+Thm.~\ref{thm:C2} (C2$'$) & \tagCA & Body and tail re-run; the $s<0.1$ link is written but rests on the $p$-range monotonicity results; final boundary audit\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent\textbf{Reproduction status (this repository).}
+Re-run here with \texttt{mpmath} 1.3.0 / \texttt{sympy} 1.14.0 and reproduced exactly (box counts equal to those reported): C2$'$ body ($4{,}439$) and tail ($340$); \texttt{verify\_C1.py} ($5{,}335$, $12{,}993$, $1$); all modes of \texttt{verify\_v7\_dyadic.py} on top of \texttt{verify\_all.py}: $\partial_r\partial_\delta^2\Delta>0$ for $p>3$ ($10{,}229$) and $p<3$ ($13{,}082$), $\bar C$ ($12$), $Z<0$ ($3{,}787$), $W>0$ on $p\in[3,4]$ ($9{,}741$, $5{,}441$, $2{,}989$) and on $p\in[2.85^-,3]$ ($2{,}901$, $2{,}913$, $2{,}525$), and $N_p<0$ on $p\in[2.54^-,2.85^+]$ ($274{,}131$, $74{,}341$, $143{,}481$, $32{,}379$); the independent \texttt{mpmath.iv} check of conditions (a),(b) near $\alpha$ ($32$ $p$-boxes on $[2.4,\phi]$); the $Q-g$ identity at 300 random points (relative discrepancy $3.9\times10^{-42}$); exact-rational coverage of the $(2,\alpha)\times(0,1)$ tiling; and the new tail check of Proposition~\ref{prop:tailcheck}. Hence all computer-assisted ranges have now been reproduced end to end, subject to trust in \texttt{mpmath.iv} and Arb.
+The Arb scripts (\texttt{python-flint} 0.9.0; Windows, Python 3.13) were run by the author through \texttt{run\_arb\_all.py}; all $13$ tasks exited successfully, and the reported summary lines agree with the numbers quoted above: $18$ middle-band $p$-boxes on $[2.01,2.40]$ (all \texttt{OK}), $13.4$ small-$s$ ($2$ boxes on $[2.37,2.5454]$), $13.7$(c) ($38{,}602$ boxes), the $p\to2$ tail ($C\le1.08459617$, $(1-t_0^{\varepsilon})/\varepsilon\ge4.5007>2C+1$), and the gradient cross-check (worst relative discrepancy $4.2\times10^{-55}$). Only the last log line of each task is archived in the repository so far (\texttt{verification/logs/arb\_console\_output\_from\_author.txt}). In \texttt{verify\_all.py} the infinite coefficient tail is bounded in closed form ($|a_k|\le71$, a geometric sum), which is looser than Lemma~\ref{lem:coef2} ($|a_k|<16$) and therefore still valid; in \texttt{verify13\_exact.py} the tails are truncated sums plus a $10^{-30}$ allowance (Section~\ref{sec:status}, open item~2).
+
+\medskip\noindent\textbf{Open items, in priority order.}
+\begin{enumerate}[leftmargin=*]
+\item Archive the complete per-task Arb logs and leaf-box certificates (\texttt{.jsonl}); the \texttt{mpmath} logs are already in the repository.
+\item Wire the closed tail sums of Lemma~\ref{lem:tail} into the code, with an indexing audit against Lemmas~\ref{lem:coef}--\ref{lem:coef2}. (In \texttt{verify13\_exact.py} the tails are currently truncated sums plus a $10^{-30}$ allowance.)
+\item Independent external review of the hand-derived arguments, including Lemma~\ref{lem:tailK} and the uniform-convergence step of Theorem~\ref{thm:C1}.
+\end{enumerate}
+Also of interest, but separate from the main theorems: monotonicity of $s^*(p)$ and of $\rho(p)=C_p/K_p(1)$, and quantitative comparison with other known refinements.
+
+
+\section*{Statement on AI assistance}
+This paper was prepared with substantial AI assistance. Its mathematical content derives from the author's working reports, which were also prepared with AI assistance; the typesetting of this manuscript and several verification and cross-check scripts were produced with Claude (Anthropic). The author is responsible for the content. The manuscript has not been peer reviewed, and the computer-assisted results (tag \tagCA) have not been formally verified by a proof assistant.
+
+\end{document}
