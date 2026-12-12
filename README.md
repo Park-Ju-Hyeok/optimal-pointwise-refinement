@@ -1,3 +1,4 @@
+[README.md](https://github.com/user-attachments/files/36269094/README.md)
 # Optimal Pointwise Refinements of the Convexity Inequality for p > 2
 
 **Author:** Park JuHyeok  
@@ -6,32 +7,34 @@
 
 ## Abstract
 
-For $p>2$ and $a,b\ge 0$ we determine the best constants in
+For p > 2 and a, b ≥ 0 we determine the best constants in
 
-$$
-\frac{a^p+b^p}{2}\;\ge\;\Big(\frac{a+b}{2}\Big)^p + c_p\,|a-b|^p + \frac{C_p}{4}\,(a-b)^2\min(a,b)\Big(\frac{a+b}{2}\Big)^{p-3},
-\qquad c_p=\frac{2^{p-1}-1}{2^p}.
-$$
+```math
+\frac{a^p+b^p}{2} \ge \left(\frac{a+b}{2}\right)^p + c_p\,|a-b|^p + \frac{C_p}{4}\,(a-b)^2\min(a,b)\left(\frac{a+b}{2}\right)^{p-3}, \qquad c_p=\frac{2^{p-1}-1}{2^p}.
+```
 
-With $s=\frac{|a-b|}{a+b}$, $B=2^{p-1}-1$,
+With s = |a−b|/(a+b) and B = 2^(p−1) − 1:
 
-$$
-F_p(s)=\tfrac{(1+s)^p+(1-s)^p}{2}-1-Bs^p,\qquad
-K_p(s)=\frac{F_p(s)}{s^2(1-s)},\qquad
-C_p=\inf_{0<s<1}K_p(s).
-$$
+```math
+F_p(s)=\frac{(1+s)^p+(1-s)^p}{2}-1-Bs^p
+```
+
+```math
+K_p(s)=\frac{F_p(s)}{s^2(1-s)}, \qquad C_p=\inf_{0<s<1}K_p(s).
+```
 
 ## Main results
 
-$$
+```math
 C_p=\begin{cases}
-\dfrac{p(p-1)}{2}, & p>3,\\[4pt]
-3, & p=3,\\[4pt]
-p\,(2^{p-2}-1), & \alpha\le p<3,\\[4pt]
+\dfrac{p(p-1)}{2}, & p>3,\\
+3, & p=3,\\
+p\,(2^{p-2}-1), & \alpha\le p<3,\\
 K_p(s^*(p)), & 2<p<\alpha,
 \end{cases}
-\qquad \alpha\approx 2.5453867569165681529 .
-$$
+```
+
+with α ≈ 2.5453867569165681529.
 
 `α` is the unique zero in (2, 3) of `H(p) = p − 5 + (11 − 3p)·2^(p−3)`.
 
@@ -54,7 +57,7 @@ Reproduction status: all `mpmath`-based checks (C2′, C1 including its tail, th
 ```
 paper/main.tex           LaTeX source
 paper/main.pdf           compiled paper
-scripts/sanity_check.py  multiprecision (NOT interval) check of α, s₀, c₂, ρ*, and the classification of C_p
+scripts/sanity_check.py  multiprecision (not interval) sanity check of the constants
 verification/code/       verification scripts (mpmath / python-flint)
 verification/logs/       run logs and environment
 verification/run_all.sh  re-run everything that needs only mpmath + sympy
