@@ -1,6 +1,6 @@
 # Optimal Pointwise Refinements of the Convexity Inequality for p > 2
 
-**Author:** Park JuHyeok  
+**Author:** Park JuHyeok ([ORCID 0009-0003-7180-273X](https://orcid.org/0009-0003-7180-273X))  
 **Status:** working draft · 2026-12-12  
 **Paper:** [`paper/main.pdf`](paper/main.pdf) (source: [`paper/main.tex`](paper/main.tex))
 

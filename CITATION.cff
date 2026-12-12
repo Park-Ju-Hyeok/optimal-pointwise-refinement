@@ -4,5 +4,8 @@ title: "Optimal Pointwise Refinements of the Convexity Inequality for p > 2"
 authors:
   - family-names: "Park"
     given-names: "JuHyeok"
+    orcid: "https://orcid.org/0009-0003-7180-273X"
 date-released: 2026-12-12
 type: report
+repository-code: "https://github.com/Park-Ju-Hyeok/optimal-pointwise-refinement"
+license: MIT
