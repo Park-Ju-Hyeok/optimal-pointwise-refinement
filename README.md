@@ -1,5 +1,7 @@
 # Optimal Pointwise Refinements of the Convexity Inequality for p > 2
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25136413.svg)](https://doi.org/10.5281/zenodo.25136413)
+
 **Author:** Park JuHyeok ([ORCID 0009-0003-7180-273X](https://orcid.org/0009-0003-7180-273X))  
 **Status:** working draft · 2026-12-12  
 **Paper:** [`paper/main.pdf`](paper/main.pdf) (source: [`paper/main.tex`](paper/main.tex))
@@ -79,7 +81,9 @@ bash verification/run_all.sh
 
 ## Citation
 
-See [`CITATION.cff`](CITATION.cff).
+See [`CITATION.cff`](CITATION.cff) (GitHub's *Cite this repository* button), or cite the archived version:
+
+> Park JuHyeok. *Optimal Pointwise Refinements of the Convexity Inequality for p > 2* (v0.1.1, working draft). Zenodo, 2026. https://doi.org/10.5281/zenodo.25136413
 
 ## AI-assistance statement
 
