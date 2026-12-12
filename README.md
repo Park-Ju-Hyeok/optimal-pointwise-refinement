@@ -19,17 +19,17 @@ F_p(s)=\frac{(1+s)^p+(1-s)^p}{2}-1-Bs^p
 ```
 
 ```math
-K_p(s)=\frac{F_p(s)}{s^2(1-s)}, \qquad C_p=\inf_{0<s<1}K_p(s).
+K_p(s)=\frac{F_p(s)}{s^2(1-s)}, \qquad C_p=\inf_{0\lt s\lt 1}K_p(s).
 ```
 
 ## Main results
 
 ```math
 C_p=\begin{cases}
-\dfrac{p(p-1)}{2}, & p>3,\\
+\dfrac{p(p-1)}{2}, & p\gt 3,\\
 3, & p=3,\\
-p\,(2^{p-2}-1), & \alpha\le p<3,\\
-K_p(s^*(p)), & 2<p<\alpha,
+p\,(2^{p-2}-1), & \alpha\le p\lt 3,\\
+K_p(s^{\ast}(p)), & 2\lt p\lt \alpha,
 \end{cases}
 ```
 
